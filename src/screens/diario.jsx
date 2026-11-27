@@ -2,7 +2,7 @@
 // os serviços do dia vêm sozinhos dos lançamentos. O engenheiro confere e assina,
 // e depois disso o diário trava.
 import { useState } from 'react'
-import { Cabeca, Estado, Vazio, Chips, Icon, Etiqueta, Confirmar, useCarregar, useAviso, useEmBreve } from '../components/index.jsx'
+import { Cabeca, Estado, Vazio, Chips, Icon, Etiqueta, Confirmar, CampoDeFotos, useCarregar, useAviso, useEmBreve } from '../components/index.jsx'
 import { listarDiasDoDiario, buscarDiario, salvarDiario, assinarDiario } from '../lib/dados.js'
 import { useSessao } from '../lib/SessaoContext.jsx'
 import { CLIMAS, FUNCOES_EFETIVO, MOTIVOS_PARADA } from '../lib/situacoes.js'
@@ -175,8 +175,10 @@ function FormularioDiario({ data, diario, aoFechar, aoSalvar }) {
     ocorrencias: diario?.ocorrencias ?? '',
     visitas: diario?.visitas ?? '',
   }))
+  const [fotos, setFotos] = useState([])
   const [erro, setErro] = useState(null)
   const [salvando, setSalvando] = useState(false)
+  const [descartando, setDescartando] = useState(false)
   const muda = (campo) => (valor) => setForm((f) => ({ ...f, [campo]: valor }))
   const opcoesClima = Object.entries(CLIMAS).map(([valor, rotulo]) => ({ valor, rotulo }))
 
@@ -192,7 +194,7 @@ function FormularioDiario({ data, diario, aoFechar, aoSalvar }) {
   async function salvar(e) {
     e.preventDefault()
     setSalvando(true)
-    const { erro: e2 } = await salvarDiario({ ...form, data })
+    const { erro: e2 } = await salvarDiario({ ...form, data, fotos: fotos.map(({ url, legenda }) => ({ url, legenda })) })
     setSalvando(false)
     if (e2) return setErro(e2)
     avisar('Diário salvo')
@@ -219,9 +221,16 @@ function FormularioDiario({ data, diario, aoFechar, aoSalvar }) {
       <div className="campo"><label htmlFor="equip">Equipamentos no canteiro</label><input id="equip" className="entrada" value={form.equipamentos} onChange={(e) => muda('equipamentos')(e.target.value)} placeholder="Ex.: retroescavadeira, caminhão basculante" /></div>
       <div className="campo"><label htmlFor="ocor">Paralisações e ocorrências</label><textarea id="ocor" className="entrada" value={form.ocorrencias} onChange={(e) => muda('ocorrencias')(e.target.value)} /></div>
       <div className="campo"><label htmlFor="visitas">Visitas (fiscalização, concessionária)</label><input id="visitas" className="entrada" value={form.visitas} onChange={(e) => muda('visitas')(e.target.value)} /></div>
+      <CampoDeFotos rotulo="Fotos do dia" fotos={fotos} aoMudar={setFotos} />
+      {descartando && (
+        <Confirmar
+          titulo="Sair sem salvar?" texto={fotos.length === 1 ? 'A foto anexada ainda não foi salva e vai se perder.' : `As ${fotos.length} fotos anexadas ainda não foram salvas e vão se perder.`}
+          rotulo="Sair sem salvar" perigo aoConfirmar={aoFechar} aoFechar={() => setDescartando(false)}
+        />
+      )}
       {erro && <div className="erro-campo" role="alert" style={{ marginBottom: 12 }}>{erro}</div>}
       <div className="acoes">
-        <button type="button" className="botao contorno" onClick={aoFechar}>Cancelar</button>
+        <button type="button" className="botao contorno" onClick={() => (fotos.length ? setDescartando(true) : aoFechar())}>Cancelar</button>
         <button type="submit" className="botao ambar" disabled={salvando}><Icon nome="check" />{salvando ? 'Salvando…' : 'Salvar diário'}</button>
       </div>
     </form>

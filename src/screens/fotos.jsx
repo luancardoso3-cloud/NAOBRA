@@ -1,18 +1,21 @@
 // Galeria de fotos da obra, filtrável por frente. Não existe foto solta:
 // toda foto entra por um lançamento ou pelo diário.
 import { useState } from 'react'
-import { Cabeca, Estado, Vazio, Chips, Icon, useCarregar } from '../components/index.jsx'
+import { Cabeca, Estado, Vazio, Chips, Icon, useCarregar, fundoDeFoto } from '../components/index.jsx'
 import { listarFotos, listarFrentes } from '../lib/dados.js'
 import { useSessao } from '../lib/SessaoContext.jsx'
 import { podeLancar } from '../lib/permissoes.js'
 import { dataCurta, hora } from '../lib/formato.js'
 
-// Enquanto não há arquivo de verdade (url), cada foto mostra um fundo de exemplo.
+// Foto com arquivo (url) mostra a imagem; as de exemplo, sem arquivo, mostram um fundo.
 export function GradeDeFotos({ fotos }) {
   return (
     <div className="fotos">
       {fotos.map((f, k) => (
-        <figure key={f.id} className={`foto t${k % 3}`} role="img" aria-label={f.legenda}>
+        <figure
+          key={f.id} className={`foto t${k % 3}`} role="img" aria-label={f.legenda}
+          style={f.url ? fundoDeFoto(f.url) : undefined}
+        >
           <span className="hora">{dataCurta(f.tirada_em)} {hora(f.tirada_em)}</span>
           <figcaption>{f.legenda}{f.autor ? ` · ${f.autor.split(' ')[0]}` : ''}</figcaption>
         </figure>

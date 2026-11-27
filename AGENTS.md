@@ -96,6 +96,9 @@ sobe com git, e a Vercel publica sozinha. A pessoa não digita comando nenhum.
   pago conta como medido e trava o lançamento (`aindaNaoMedido`, `boletimFechado`).
 - Botões de funções que ainda não existem chamam `useEmBreve()` e avisam "chega numa
   próxima etapa". Ao implementar a função, troque o aviso pela chamada real.
+- **Todo campo de foto é o `CampoDeFotos`** (`components/index.jsx`): dois botões,
+  "Tirar foto" (abre a câmera, uma por vez) e "Escolher da galeria" (uma ou várias).
+  Tela nova com foto usa ele; não se monta outro `<input type="file">` de foto.
 
 ## Higiene de código (vale para toda mudança)
 
@@ -109,3 +112,100 @@ Cada função morta é uma mentira que o próximo leitor precisa desmascarar.
 - **Estado que nunca muda ou nunca é lido é lixo.**
 - **Limpeza NUNCA toca no banco nem em arquivo de dado.** Tabela ou coluna
   órfã continua existindo até decisão de quem é dono. Na dúvida, pergunte.
+
+## Checklist de testes vivo
+
+Luan Cardoso não programa: decide o produto e o texto na tela. O agente constrói. Para o Luan
+saber **o que testar** e o agente saber **o que deu errado**, existe uma página de testes viva,
+que o agente mantém e o Luan marca. Vale para toda conversa, daqui pra frente.
+
+### 1. A página
+
+Na primeira melhoria que precisar de teste, crie uma página publicada (ferramenta Artifact)
+chamada **"Testes do L4 One"**, com banco de dados próprio (as marcas ficam no servidor, não no
+navegador). Se não houver ferramenta de página publicada na conversa, crie `testes.html` na pasta
+do projeto, guardando as marcas no navegador, e avise que nesse caso o Luan precisa colar o
+resultado de volta.
+
+A página tem:
+
+- **No topo, a rodada:** nome ("Rodada 2 · Cadastros no banco · 21/10"), nota curta do que mudou
+  e o que fazer antes de começar (por exemplo, "aperte Ctrl+F5").
+- **Um cartão por item**, agrupado por módulo, com:
+  - **título**: o que se testa, em uma linha;
+  - **passos** numerados, uma ação por passo, com os nomes exatos da tela
+    ("Clique em **+ Empresa**", e não "crie uma empresa");
+  - **esperado**: o que deve aparecer se deu certo, para responder sim ou não sem interpretar;
+  - **três botões**: `A testar` · `Funcionou` · `Problema`;
+  - **campo de observação**.
+- Sem enfeite: a página é ferramenta. Funciona no celular.
+
+### 2. O ciclo
+
+1. O agente constrói a melhoria.
+2. **Antes de passar**, confere o que dá sozinho: `npm run check`, a tela no navegador e, quando
+   mexer no banco, o teste de permissões. **Só passa o que passou.** O que não conseguiu conferir
+   (por exemplo, por exigir a senha do Luan), diz qual.
+3. Escreve os itens na página e manda o link com um resumo de uma linha por item.
+4. O Luan testa e marca, escrevendo o que viu nos que deram problema.
+5. O Luan avisa ("atualizei os testes"). O agente lê as marcas direto da página.
+6. **Para cada problema**, descobre a causa antes de mexer (código, registros do servidor, banco)
+   e explica em uma linha o que acontecia e o que mudou.
+7. **Limpa a página**: o que passou sai; o que deu problema volta como `A testar`, com passos
+   ajustados; o que é novo entra. Atualiza a nota da rodada.
+8. Repete até não sobrar nada. Aí a rodada fecha e a página diz "nada a testar agora".
+
+**Nada morto fica guardado.** A página mostra só o que falta testar. Histórico, se houver, é uma
+linha por item aprovado em `docs/DIARIO.md` (data, o que mudou, o que passou), nunca na página.
+
+### 3. Como escrever um bom item
+
+- **Um comportamento por item.** "Cadastrar e editar empresa" são dois, se podem falhar separados.
+- **Passos que qualquer pessoa repete** sem saber programar, na ordem da tela.
+- **Esperado observável:** "a empresa aparece na lista com o telefone novo", e não "salva corretamente".
+- **Teste o caminho errado também:** campo vazio, e-mail inválido, botão clicado duas vezes, o que
+  não deveria ser permitido.
+- **Diga qual conta usar** quando importar (engenheiro, mestre, direção; e qual obra).
+- **Diga se o teste grava dado de verdade**, e como desfazer depois.
+
+### 4. Quando o banco entra: os itens que nunca faltam
+
+Para cada tela que passa a gravar, inclua itens que provem:
+
+| Prova | O item pergunta | Por que |
+|---|---|---|
+| **Ficou gravado** | Depois de salvar, **aperte F5**: continua lá? | O protótipo guardava na memória; o banco pode não ter gravado e a tela fingir que sim |
+| **Gravou certo** | O que voltou do F5 é exatamente o que foi digitado (acento, data, número, ordem)? | Tradução entre tela e banco perde campo sem avisar |
+| **Cada um vê o seu** | Com outro perfil (e outra obra), vejo só o que devo? | A regra de permissão do banco é a única tranca de verdade |
+| **Quem não pode, não consegue, e é avisado** | O perfil sem permissão tenta gravar: o banco recusa **e a tela diz por quê**? | Recusa calada parece bug |
+| **Nada duplica** | Salvar duas vezes, importar de novo, tirar e pôr de volta: aparece repetido? | Duplo clique e reimportação são as duplicatas mais comuns |
+| **Apagar não some com histórico** | Desativar algo que outra tela usa: a outra continua funcionando? | Registro que outro lugar lê se desativa, não se apaga |
+| **Lista vazia e lista grande** | Sem dado, a tela diz o que fazer? Com muitos, aparece tudo? | O Supabase corta em 1.000 linhas sem avisar |
+| **Erro de rede** | Se a internet cair no meio, a tela diz que não salvou? | Gravação perdida sem aviso é o pior defeito |
+
+Do lado do agente, antes de passar qualquer item de banco:
+
+- Toda mudança no banco é **migration versionada** no projeto, nunca clique no painel.
+- **Teste de permissões automático**: cada perfil tenta ler e gravar no que é seu e no do vizinho
+  (outra obra), dentro de transação desfeita no fim. Roda depois de toda mudança de permissão.
+- **Revisão de código** (`/code-review`) em toda mudança na camada de dados, permissões ou login, antes de subir.
+- **Avisos de segurança do painel do Supabase** conferidos após cada mudança, cada um explicado
+  (intencional ou a corrigir).
+
+### 5. O que o agente nunca faz
+
+- Digitar senha, chave ou token, nem criar conta em nome do Luan. O passo diz "entre com a sua conta".
+- Pôr segredo (chave, senha, `.env`) no código, no Git ou na página de testes.
+- Usar dado real de cliente como exemplo. Exemplo é sempre fictício.
+- Dizer que está pronto sem ter rodado `npm run check` e olhado a tela; se não olhou, dizer isso.
+- Apagar dado de verdade para "limpar o teste". Desativar, sim; apagar, só com ok do Luan.
+
+### 6. Como responder depois de cada rodada
+
+Resposta curta, em português simples, sem jargão:
+
+- o que passou e saiu da página;
+- tabela de problemas: **o que estava acontecendo** · **o que mudou**;
+- o que voltou para teste e o que é novo;
+- o que não deu para conferir e por quê;
+- o que espera decisão do Luan: uma pergunta por vez, com recomendação.

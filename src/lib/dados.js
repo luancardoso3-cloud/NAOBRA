@@ -272,23 +272,38 @@ export function buscarDiario(data) {
   })
 }
 
-export function salvarDiario(dados) {
+// `fotos` são as fotos novas desta edição: [{ url, legenda }]. Entram na tabela
+// de fotos presas à obra atual e a este diário, sem frente (são do dia todo).
+// Só os campos que o formulário preenche entram; obra, autor e assinatura vêm daqui.
+const CAMPOS_DO_DIARIO = ['clima_manha', 'clima_tarde', 'efetivo', 'equipamentos', 'ocorrencias', 'visitas']
+
+export function salvarDiario(entrada) {
+  const fotos = Array.isArray(entrada?.fotos) ? entrada.fotos : []
+  const dados = { data: entrada?.data }
+  for (const c of CAMPOS_DO_DIARIO) if (entrada?.[c] !== undefined) dados[c] = entrada[c]
   if (!podeLancar(sessao.usuario?.papel)) return falha('Seu perfil não pode preencher o diário.')
   if (!obraAtualPermitida()) return falha('Obra não permitida.')
   if (dados.data !== hoje()) return falha('O diário só pode ser preenchido no próprio dia.')
+  if (fotos.some((f) => !f?.url)) return falha('Uma das fotos não carregou. Tire e escolha de novo.')
   const existente = db.diarios.find((d) => d.obra_id === sessao.obraId && d.data === dados.data)
   if (existente?.assinado_por) return falha('Este diário já foi assinado e não muda mais.')
+  let diario = existente
   if (existente) {
     Object.assign(existente, dados)
-    return ok(existente)
+  } else {
+    diario = {
+      clima_manha: 'bom', clima_tarde: 'bom', efetivo: {}, equipamentos: '', ocorrencias: '', visitas: '', ...dados,
+      id: `d${Date.now()}`, obra_id: sessao.obraId, autor_id: sessao.usuario.id, assinado_por: null, assinado_em: null,
+    }
+    db.diarios.push(diario)
   }
-  const novo = {
-    id: `d${Date.now()}`, obra_id: sessao.obraId, clima_manha: 'bom', clima_tarde: 'bom', efetivo: {},
-    equipamentos: '', ocorrencias: '', visitas: '', ...dados,
-    autor_id: sessao.usuario.id, assinado_por: null, assinado_em: null,
-  }
-  db.diarios.push(novo)
-  return ok(novo)
+  const agora = new Date()
+  const tiradaEm = `${dataISO(agora)}T${agora.toTimeString().slice(0, 5)}`
+  fotos.forEach((f, k) => db.fotos.push({
+    id: `ft${Date.now()}-${k}`, obra_id: sessao.obraId, frente_id: null, lancamento_id: null, diario_id: diario.id,
+    tirada_em: tiradaEm, autor_id: sessao.usuario.id, legenda: (f.legenda ?? '').trim() || 'Foto do diário', url: f.url,
+  }))
+  return ok(diario)
 }
 
 export function assinarDiario(id) {

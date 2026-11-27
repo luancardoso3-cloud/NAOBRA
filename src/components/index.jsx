@@ -1,5 +1,5 @@
 // Peças reutilizáveis da interface. Nada de regra de negócio aqui.
-import { createContext, useContext, useEffect, useRef, useState } from 'react'
+import { createContext, useContext, useEffect, useId, useRef, useState } from 'react'
 import { useSessao } from '../lib/SessaoContext.jsx'
 
 // ---------------------------------------------------------------- ícones (SVG, nunca emoji)
@@ -8,6 +8,7 @@ const CAMINHOS = {
   lancar: <><rect x="3" y="3" width="18" height="18" /><path d="M12 8v8M8 12h8" /></>,
   medicao: <><path d="M3 17 17 3l4 4L7 21H3z" /><path d="m7 13 2 2M10 10l2 2M13 7l2 2" /></>,
   fotos: <><path d="M3 7h4l2-3h6l2 3h4v13H3z" /><circle cx="12" cy="13" r="4" /></>,
+  galeria: <><rect x="3" y="4" width="18" height="16" /><circle cx="8.5" cy="9.5" r="1.5" /><path d="m3 17 5-5 4 4 3-3 6 6" /></>,
   diario: <><path d="M5 3h12l2 2v16H5z" /><path d="M9 8h6M9 12h6M9 16h4" /></>,
   obras: <><path d="M12 3 5 21h14z" /><path d="M8.5 13h7M7 17h10" /></>,
   direcao: <><path d="M4 20V4M4 20h16" /><path d="M8 16v-4M12 16V8M16 16v-6" /></>,
@@ -140,6 +141,69 @@ export function Confirmar({ titulo, texto, rotulo = 'Confirmar', perigo = false,
         </button>
       </div>
     </Folha>
+  )
+}
+
+// ---------------------------------------------------------------- campo de fotos
+// O campo de foto de toda tela: "Tirar foto" abre a câmera (uma por vez) e
+// "Escolher da galeria" anexa uma ou várias. `fotos` é [{ id, url, legenda }];
+// a miniatura é um endereço local do navegador, nada sobe para lugar nenhum aqui.
+// Alguns celulares entregam a foto sem tipo; aí vale a extensão do arquivo.
+const EXTENSOES_DE_FOTO = /\.(jpe?g|png|webp|gif|heic|heif)$/i
+const ehFoto = (a) => a.type.startsWith('image/') || (!a.type && EXTENSOES_DE_FOTO.test(a.name))
+// Aspas no url() para endereço com espaço ou parêntese não quebrar o CSS.
+export const fundoDeFoto = (url) => ({ backgroundImage: `url("${encodeURI(url)}")`, backgroundSize: 'cover', backgroundPosition: 'center' })
+
+export function CampoDeFotos({ rotulo = 'Fotos', fotos, aoMudar }) {
+  const id = useId()
+  const camera = useRef(null)
+  const galeria = useRef(null)
+  const [erro, setErro] = useState(null)
+  const [removendo, setRemovendo] = useState(null)
+
+  function anexar(e) {
+    const arquivos = [...e.target.files]
+    e.target.value = ''
+    const imagens = arquivos.filter(ehFoto)
+    setErro(imagens.length < arquivos.length ? 'Só dá para anexar foto (imagem). O outro arquivo ficou de fora.' : null)
+    if (imagens.length) aoMudar([...fotos, ...imagens.map((a, k) => ({ id: `${Date.now()}-${k}`, url: URL.createObjectURL(a), legenda: '' }))])
+  }
+
+  function remover(fotoId) {
+    const f = fotos.find((x) => x.id === fotoId)
+    if (f) URL.revokeObjectURL(f.url)
+    aoMudar(fotos.filter((x) => x.id !== fotoId))
+    setRemovendo(null)
+  }
+
+  return (
+    <div className="campo">
+      <div className="campo-rotulo">{rotulo}</div>
+      <div className="fotos tres">
+        <button type="button" className="foto-nova" onClick={() => camera.current?.click()}><Icon nome="fotos" />Tirar foto</button>
+        <button type="button" className="foto-nova" onClick={() => galeria.current?.click()}><Icon nome="galeria" />Escolher da galeria</button>
+        {fotos.map((f, k) => (
+          <figure key={f.id} className="foto" style={fundoDeFoto(f.url)}>
+            <button type="button" className="foto-remover" onClick={() => setRemovendo(f.id)} aria-label={`Remover a foto ${k + 1}`}>Remover</button>
+            <input
+              className="foto-legenda" value={f.legenda} placeholder="Legenda (opcional)" aria-label={`Legenda da foto ${k + 1}`} enterKeyHint="done"
+              // Enter aqui fecha o teclado; não pode enviar o formulário em volta.
+              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur() } }}
+              onChange={(e) => aoMudar(fotos.map((x) => (x.id === f.id ? { ...x, legenda: e.target.value } : x)))}
+            />
+          </figure>
+        ))}
+      </div>
+      <input id={`${id}-camera`} ref={camera} type="file" accept="image/*" capture="environment" onChange={anexar} hidden />
+      <input id={`${id}-galeria`} ref={galeria} type="file" accept="image/*" multiple onChange={anexar} hidden />
+      {erro && <div className="erro-campo" role="alert" style={{ marginTop: 8 }}>{erro}</div>}
+      {removendo && (
+        <Confirmar
+          titulo="Remover esta foto?" texto="Ela ainda não foi salva, então não volta depois." rotulo="Remover" perigo
+          aoConfirmar={() => remover(removendo)} aoFechar={() => setRemovendo(null)}
+        />
+      )}
+    </div>
   )
 }
 

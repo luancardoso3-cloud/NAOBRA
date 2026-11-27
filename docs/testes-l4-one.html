@@ -1,0 +1,153 @@
+<title>Testes do L4 One</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* Ferramenta de uma coluna: rodada no topo, cartões por módulo, estado em faixa lateral. */
+:root {
+  --fundo: #EEF0EE; --papel: #FFFFFF; --tinta: #132B40; --suave: #56636D; --linha: #CBD2D6;
+  --ambar: #E8A317; --ok: #2E7D4F; --ok-fundo: #E3F1E8; --prob: #B3362B; --prob-fundo: #F8E4E1;
+  --display: "Barlow Condensed", "Arial Narrow", sans-serif; --texto: "Barlow", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --fundo: #0E1A24; --papel: #16283A; --tinta: #E7ECEF; --suave: #9AA8B2; --linha: #2C4255;
+  --ambar: #F0B43A; --ok: #6BC28E; --ok-fundo: #173527; --prob: #EE7A6F; --prob-fundo: #3A1D1B; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --fundo: #0E1A24; --papel: #16283A; --tinta: #E7ECEF; --suave: #9AA8B2; --linha: #2C4255;
+  --ambar: #F0B43A; --ok: #6BC28E; --ok-fundo: #173527; --prob: #EE7A6F; --prob-fundo: #3A1D1B; color-scheme: dark }
+body { background: var(--fundo); color: var(--tinta); font-family: var(--texto); font-size: 16px; line-height: 1.45; }
+.pagina { max-width: 760px; margin: 0 auto; padding-block: 20px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 20px; }
+h1, h2, h3 { font-family: var(--display); margin: 0; text-wrap: balance; }
+h1 { font-size: 32px; text-transform: uppercase; letter-spacing: .02em; }
+h2 { font-size: 22px; text-transform: uppercase; letter-spacing: .06em; color: var(--suave); }
+h3 { font-size: 21px; }
+.rodada { background: var(--papel); border-top: 5px solid var(--ambar); padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+.rodada .nome { font-family: var(--display); font-size: 20px; font-weight: 700; }
+.rodada p { margin: 0; }
+.antes { background: var(--fundo); padding: 8px 10px; font-weight: 600; }
+.placar { display: flex; flex-wrap: wrap; gap: 8px 16px; font-family: var(--display); font-size: 18px; font-variant-numeric: tabular-nums; }
+.modulo { display: flex; flex-direction: column; gap: 12px; }
+.cartao { background: var(--papel); border-left: 6px solid var(--linha); padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.cartao[data-status="funcionou"] { border-left-color: var(--ok); }
+.cartao[data-status="problema"] { border-left-color: var(--prob); }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; }
+.etiqueta { font-size: 13px; font-weight: 600; padding: 2px 8px; border: 1px solid var(--linha); color: var(--suave); }
+ol { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 4px; }
+.esperado { background: var(--fundo); padding: 8px 10px; }
+.esperado b { font-family: var(--display); text-transform: uppercase; letter-spacing: .06em; font-size: 15px; margin-right: 6px; }
+.botoes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.botoes button { min-height: 44px; font: 700 16px var(--display); text-transform: uppercase; letter-spacing: .04em;
+  background: var(--papel); color: var(--tinta); border: 2px solid var(--linha); cursor: pointer; }
+.botoes button[aria-pressed="true"] { background: var(--tinta); color: var(--papel); border-color: var(--tinta); }
+.botoes button.ok[aria-pressed="true"] { background: var(--ok); border-color: var(--ok); color: #fff; }
+.botoes button.prob[aria-pressed="true"] { background: var(--prob); border-color: var(--prob); color: #fff; }
+button:focus-visible, textarea:focus-visible { outline: 3px solid var(--ambar); outline-offset: 2px; }
+label { font-size: 14px; color: var(--suave); }
+textarea { width: 100%; box-sizing: border-box; min-height: 64px; font: inherit; padding: 8px; background: var(--papel); color: var(--tinta); border: 1px solid var(--linha); }
+.cartao[data-status="problema"] textarea { border-color: var(--prob); background: var(--prob-fundo); }
+.salvo { font-size: 13px; color: var(--suave); min-height: 18px; }
+.aviso { background: var(--papel); padding: 16px; border-left: 6px solid var(--ambar); }
+.vazio { background: var(--papel); padding: 24px 16px; text-align: center; font-family: var(--display); font-size: 22px; }
+@media (prefers-reduced-motion: no-preference) { .cartao { transition: border-color .2s; } }
+</style>
+
+<main class="pagina">
+  <h1>Testes do L4 One</h1>
+  <section class="rodada" id="rodada">
+    <div class="nome">Carregando a rodada…</div>
+  </section>
+  <div id="aviso" class="aviso" hidden></div>
+  <div id="lista"></div>
+</main>
+
+<script>
+const STATUS = [['a_testar', 'A testar', ''], ['funcionou', 'Funcionou', 'ok'], ['problema', 'Problema', 'prob']]
+const $ = (s) => document.querySelector(s)
+const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+// **negrito** nos passos, depois de escapar o resto.
+const marca = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+let db = null
+let itens = []
+let rodada = null
+const timers = {}
+
+function aviso(texto) { const a = $('#aviso'); a.textContent = texto; a.hidden = !texto }
+
+function desenharRodada() {
+  const r = $('#rodada')
+  if (!rodada) { r.innerHTML = '<div class="nome">Nenhuma rodada aberta</div>'; return }
+  const conta = (s) => itens.filter((i) => i.status === s).length
+  r.innerHTML = `<div class="nome">${esc(rodada.nome)}</div>
+    ${rodada.nota ? `<p>${marca(rodada.nota)}</p>` : ''}
+    ${rodada.antes ? `<p class="antes">Antes de começar: ${marca(rodada.antes)}</p>` : ''}
+    ${itens.length ? `<div class="placar"><span>${conta('a_testar')} a testar</span><span>${conta('funcionou')} funcionou</span><span>${conta('problema')} problema</span></div>` : ''}`
+}
+
+function desenharLista() {
+  const lista = $('#lista')
+  if (!itens.length) { lista.innerHTML = '<div class="vazio">Nada a testar agora.</div>'; return }
+  const modulos = [...new Set(itens.map((i) => i.modulo))]
+  lista.innerHTML = modulos.map((m) => `<section class="modulo"><h2>${esc(m)}</h2>${
+    itens.filter((i) => i.modulo === m).map((i) => `
+      <article class="cartao" data-id="${esc(i.id)}" data-status="${esc(i.status)}">
+        <h3>${esc(i.titulo)}</h3>
+        ${(i.conta || i.grava) ? `<div class="meta">${i.conta ? `<span class="etiqueta">Conta: ${esc(i.conta)}</span>` : ''}${i.grava ? `<span class="etiqueta">${esc(i.grava)}</span>` : ''}</div>` : ''}
+        <ol>${(i.passos || []).map((p) => `<li>${marca(p)}</li>`).join('')}</ol>
+        <div class="esperado"><b>Esperado</b>${marca(i.esperado)}</div>
+        <div class="botoes" role="group" aria-label="Resultado">${STATUS.map(([v, r, c]) =>
+          `<button type="button" class="${c}" data-status="${v}" aria-pressed="${i.status === v}">${r}</button>`).join('')}</div>
+        <label for="obs-${esc(i.id)}">${i.status === 'problema' ? 'O que você viu?' : 'Observação'}</label>
+        <textarea id="obs-${esc(i.id)}" data-obs>${esc(i.obs)}</textarea>
+        <div class="salvo" aria-live="polite"></div>
+      </article>`).join('')}</section>`).join('')
+}
+
+function desenhar() { desenharRodada(); desenharLista() }
+
+async function gravar(id, campos, cartao) {
+  const salvo = cartao?.querySelector('.salvo')
+  try {
+    await db.collection('itens').doc(id).update(campos)
+    if (salvo) salvo.textContent = 'Salvo'
+  } catch (e) {
+    if (salvo) salvo.textContent = e?.code === 'invalid_argument' ? 'Sua conta só pode ver esta página, não marcar.' : 'Não salvou. Confira a internet e tente de novo.'
+  }
+}
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('.botoes button')
+  if (!b || !db) return
+  const cartao = b.closest('.cartao')
+  const id = cartao.dataset.id
+  const status = b.dataset.status
+  const item = itens.find((i) => i.id === id)
+  if (!item || item.status === status) return
+  gravar(id, { status }, cartao)
+})
+
+document.addEventListener('input', (e) => {
+  if (!e.target.matches('[data-obs]') || !db) return
+  const cartao = e.target.closest('.cartao')
+  const id = cartao.dataset.id
+  cartao.querySelector('.salvo').textContent = 'Escrevendo…'
+  clearTimeout(timers[id])
+  timers[id] = setTimeout(() => gravar(id, { obs: e.target.value }, cartao), 900)
+})
+
+;(async () => {
+  db = await claude.use('db')
+  if (!db) { aviso('Entre com a sua conta do Claude para ver e marcar os testes.'); $('#rodada').innerHTML = '<div class="nome">Sem acesso aos testes</div>'; return }
+  const espera = setTimeout(() => aviso('Os testes ainda não chegaram. Confira a internet; a página tenta de novo sozinha.'), 10000)
+  db.doc('config/rodada').onSnapshot((s) => { rodada = s.exists ? s.data() : null; desenharRodada() }, () => {})
+  db.collection('itens').orderBy('ordem').onSnapshot((snap) => {
+    if (!snap.metadata.fromCache) { clearTimeout(espera); aviso('') }
+    itens = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+    // Não redesenha o cartão onde a pessoa está escrevendo.
+    const foco = document.activeElement?.matches?.('[data-obs]') ? document.activeElement.id : null
+    if (foco) { desenharRodada(); itens.forEach((i) => { const c = document.querySelector(`.cartao[data-id="${CSS.escape(i.id)}"]`); if (c) { c.dataset.status = i.status; c.querySelectorAll('.botoes button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.status === i.status))) } }); return }
+    desenhar()
+  }, () => { clearTimeout(espera); aviso('Não deu para carregar os testes. Recarregue a página.') })
+})()
+</script>
