@@ -1,4 +1,4 @@
-# Plano do Projeto — Minha Obra
+# Plano do Projeto — L4 One
 
 > Fonte da verdade deste projeto. Quando mudar de ideia, mude aqui primeiro.
 > Última atualização: 26/11/2026 — regra multi-obra incluída (seletor de obra, `obra_id` em tudo, nenhuma tela mistura obras). O resto continua RASCUNHO da Etapa 1.

@@ -1,4 +1,4 @@
-# Minha Obra
+# L4 One
 
 Acompanhamento de obras de infraestrutura: o mestre lança no campo (produção, diário e fotos) e o sistema monta sozinho o que dá para medir. Quem usa: engenheiro, mestre e direção/gerência.
 Stack: React + Vite, Supabase (ainda não ligado) e Vercel. As três versões do app estão numa shell só, `src/pages/Shell.jsx`, e o menu de cada perfil vem de `src/lib/permissoes.js`.

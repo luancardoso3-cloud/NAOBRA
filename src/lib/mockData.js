@@ -7,11 +7,11 @@
 //  - Pavimentação Planalto: nova, sem boletim, sem diário e sem foto (testa as telas vazias).
 
 export const usuarios = [
-  { id: 'u1', nome: 'Carlos Menezes', papel: 'engenheiro', email: 'carlos@exemplo.com' },
-  { id: 'u2', nome: 'Edson Freitas', papel: 'mestre', email: 'edson@exemplo.com' },
+  { id: 'u1', nome: 'Luan Cardoso', papel: 'engenheiro', email: 'luan.cardoso@exemplo.com' },
+  { id: 'u2', nome: 'Luana Burato', papel: 'mestre', email: 'luana@exemplo.com' },
   { id: 'u3', nome: 'Josué Bezerra', papel: 'mestre', email: 'josue@exemplo.com' },
   { id: 'u4', nome: 'Raimundo Lima', papel: 'mestre', email: 'raimundo@exemplo.com' },
-  { id: 'u5', nome: 'Marta Lins', papel: 'direcao', email: 'marta@exemplo.com' },
+  { id: 'u5', nome: 'Luan de Brito', papel: 'direcao', email: 'luan.brito@exemplo.com' },
 ]
 
 // A obra é a unidade principal do app: toda outra tabela aponta para ela (obra_id).
@@ -33,7 +33,7 @@ export const obras = [
   },
 ]
 
-// Quem trabalha em qual obra (o mestre só vê as dele). Edson está em duas.
+// Quem trabalha em qual obra (o mestre só vê as dele). Luana está em duas.
 export const membros = [
   { obra_id: 'o1', user_id: 'u2' },
   { obra_id: 'o3', user_id: 'u2' },

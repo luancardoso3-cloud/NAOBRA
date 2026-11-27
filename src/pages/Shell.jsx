@@ -4,7 +4,7 @@
 import { useState } from 'react'
 import { useSessao } from '../lib/SessaoContext.jsx'
 import { TELAS, PAPEIS, menuDoPapel, dividirMenu, telaInicial, podeAcessar } from '../lib/permissoes.js'
-import { Icon, Cabeca, Vazio, SeletorObra } from '../components/index.jsx'
+import { Icon, Cabeca, Vazio, SeletorObra, Folha } from '../components/index.jsx'
 import Painel from '../screens/painel.jsx'
 import Frente from '../screens/frente.jsx'
 import Lancar from '../screens/lancar.jsx'
@@ -29,6 +29,7 @@ export default function Shell({ telaAoAbrir, aoNavegar }) {
   const { usuario, obra, sair } = useSessao()
   const papel = usuario.papel
   const [rota, setRota] = useState({ tela: telaAoAbrir ?? telaInicial(papel), params: {} })
+  const [vendoConta, setVendoConta] = useState(false)
   const goto = (tela, params = {}) => {
     setRota({ tela, params })
     aoNavegar(MENU_DE[tela] ?? tela) // detalhe volta para a lista ao trocar de obra
@@ -62,7 +63,7 @@ export default function Shell({ telaAoAbrir, aoNavegar }) {
       <aside className="lateral" aria-label="Menu principal">
         <div className="marca">
           <div className="marca-icone"><Icon nome="capacete" /></div>
-          <div className="marca-nome">Minha Obra</div>
+          <div className="marca-nome">L4 One</div>
         </div>
         <nav className="nav">
           {menu.map((t) => (
@@ -83,10 +84,21 @@ export default function Shell({ telaAoAbrir, aoNavegar }) {
           <div className="topo-celular">
             <div className="marca">
               <div className="marca-icone"><Icon nome="capacete" tamanho={20} /></div>
-              <div className="marca-nome">Minha Obra</div>
+              <div className="marca-nome">L4 One</div>
             </div>
-            <div className="quem">{usuario.nome.split(' ')[0]} · {PAPEIS[papel].split(' ')[0]}</div>
+            {/* Sair mora aqui no celular: perfil com até 5 telas não tem "Mais". */}
+            <button type="button" className="quem" onClick={() => setVendoConta(true)} aria-label={`${usuario.nome}, ${PAPEIS[papel]}. Trocar de usuário`}>
+              {usuario.nome.split(' ')[0]} · {PAPEIS[papel].split(' ')[0]} <Icon nome="seta" tamanho={16} />
+            </button>
           </div>
+          {vendoConta && (
+            <Folha titulo={usuario.nome} aoFechar={() => setVendoConta(false)}>
+              <p className="meta" style={{ marginTop: 0 }}>{PAPEIS[papel]}</p>
+              <button type="button" className="opcao" onClick={sair}>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 12 }}><Icon nome="sair" />Sair e trocar de usuário</span>
+              </button>
+            </Folha>
+          )}
           <SeletorObra />
         </div>
         <main>{corpo}</main>

@@ -51,6 +51,10 @@ function paradaAtual(frenteId) {
 
 export const listarUsuariosParaEntrar = () => ok(db.usuarios)
 
+// O navegador guarda só o id de quem entrou; nome e papel vêm sempre daqui,
+// para uma mudança no cadastro aparecer sem precisar sair e entrar de novo.
+export const usuarioDoLogin = (id) => db.usuarios.find((u) => u.id === id) ?? null
+
 export const listarMinhasObras = () => ok(minhasObras())
 
 // ---------------------------------------------------------------- painel

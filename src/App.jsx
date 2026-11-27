@@ -6,18 +6,22 @@ import Login from './pages/Login.jsx'
 import Shell from './pages/Shell.jsx'
 import { SessaoProvider, useSessao } from './lib/SessaoContext.jsx'
 import { AvisoProvider, Carregando, Erro } from './components/index.jsx'
+import { usuarioDoLogin } from './lib/dados.js'
 
 const CHAVE = 'minha-obra:usuario'
 
+// Guarda só o id. Versões antigas guardavam o usuário inteiro; aproveita o id dele.
 function lerUsuarioGuardado() {
-  try { return JSON.parse(localStorage.getItem(CHAVE)) } catch (_) { return null }
+  let id = localStorage.getItem(CHAVE)
+  try { id = JSON.parse(id)?.id ?? id } catch (_) { /* já é o id puro */ }
+  return id ? usuarioDoLogin(id) : null
 }
 
 export default function App() {
   const [usuario, setUsuario] = useState(lerUsuarioGuardado)
 
   function entrar(u) {
-    localStorage.setItem(CHAVE, JSON.stringify(u))
+    localStorage.setItem(CHAVE, u.id)
     setUsuario(u)
   }
   function sair() {

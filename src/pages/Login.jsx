@@ -11,7 +11,7 @@ export default function Login({ aoEntrar }) {
       <div className="login-caixa">
         <div className="marca">
           <div className="marca-icone"><Icon nome="capacete" /></div>
-          <div className="marca-nome">Minha Obra</div>
+          <div className="marca-nome">L4 One</div>
         </div>
         <h1>Entrar</h1>
         <p className="explica">

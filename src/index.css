@@ -1,4 +1,4 @@
-/* Minha Obra — design system "Canteiro" (vem do preview.html aprovado).
+/* L4 One — design system "Canteiro" (vem do preview.html aprovado).
    Blocos cheios, número gigante, sem canto arredondado: leitura de relance no sol. */
 :root {
   --azul: #1F4E79;
@@ -122,7 +122,12 @@ h1, h2, h3 { margin: 0; }
   .topo-celular .marca { padding: 0; }
   .topo-celular .marca-icone { width: 32px; height: 32px; }
   .topo-celular .marca-nome { font-size: 20px; }
-  .topo-celular .quem { color: var(--claro-no-escuro); font-size: 15px; text-align: right; }
+  .topo-celular .quem {
+    color: var(--claro-no-escuro); font-size: 15px; text-align: right; font-family: inherit;
+    background: transparent; border: 0; min-height: 44px; padding: 0 0 0 8px;
+    display: flex; align-items: center; gap: 4px; cursor: pointer;
+  }
+  .topo-celular .quem:hover { color: var(--branco); }
   .cabeca { padding: 14px 16px 20px; }
   .cabeca h1 { font-size: 38px; }
   .conteudo { padding: 16px 16px 120px; }
