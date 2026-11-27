@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minha Obra — prévia das telas (estilo Canteiro)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Estilo "Canteiro": blocos cheios, número gigante, leitura de relance no sol.
+     Paleta do engenheiro; o verde foi derivado para combinar com ela. */
+  :root {
+    --azul: #1F4E79;
+    --escuro: #132B40;
+    --fundo: #F4F7FA;
+    --ambar: #F5A623;
+    --vermelho: #D64545;
+    --verde: #2E7D4F;
+
+    --escuro-2: #1C3954;      /* faixa logo abaixo do topo escuro */
+    --texto: #132B40;
+    --texto-suave: #3E5366;
+    --linha: #C5D0DB;
+    --branco: #FFFFFF;
+    --claro-no-escuro: #B9C9D9;
+
+    --cond: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+    --corpo: "Barlow", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: var(--corpo); font-size: 17px; line-height: 1.4;
+    color: var(--texto); background: var(--fundo);
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--ambar); outline-offset: 2px; }
+  .cond { font-family: var(--cond); }
+  .caps { font-family: var(--cond); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+  .num { font-family: var(--cond); font-weight: 700; font-variant-numeric: tabular-nums; line-height: .95; }
+  svg { flex: none; }
+
+  /* ================= Estrutura ================= */
+  .app { display: grid; grid-template-columns: 248px 1fr; min-height: 100vh; }
+  .lateral {
+    background: var(--escuro); color: var(--branco);
+    position: sticky; top: 0; height: 100vh;
+    display: flex; flex-direction: column; border-right: 1px solid #0B1D2C;
+  }
+  .marca { display: flex; align-items: center; gap: 10px; padding: 20px 20px 24px; }
+  .marca-icone { width: 36px; height: 36px; background: var(--ambar); color: var(--escuro); display: grid; place-items: center; }
+  .marca-icone svg { width: 22px; height: 22px; }
+  .marca-nome { font-family: var(--cond); font-size: 24px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
+  .nav { display: flex; flex-direction: column; }
+  .nav button {
+    display: flex; align-items: center; gap: 14px; min-height: 58px; padding: 0 20px;
+    border: 0; background: transparent; color: var(--claro-no-escuro); cursor: pointer; text-align: left;
+    font-family: var(--cond); font-size: 19px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+    border-left: 5px solid transparent;
+  }
+  .nav button:hover { background: rgba(255,255,255,.06); color: var(--branco); }
+  .nav button[aria-current="page"] { color: var(--ambar); border-left-color: var(--ambar); background: rgba(245,166,35,.08); }
+  .nav svg { width: 24px; height: 24px; }
+  .perfil { margin-top: auto; padding: 16px 20px 20px; border-top: 1px solid rgba(255,255,255,.12); }
+  .perfil-rotulo { color: var(--claro-no-escuro); font-size: 14px; margin-bottom: 8px; }
+  .alternar { display: grid; grid-template-columns: 1fr 1fr; border: 2px solid #3A5672; }
+  .alternar button {
+    min-height: 44px; border: 0; background: transparent; color: var(--claro-no-escuro); cursor: pointer;
+    font-family: var(--cond); font-size: 16px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
+  }
+  .alternar button[aria-pressed="true"] { background: var(--branco); color: var(--escuro); }
+
+  .principal { min-width: 0; overflow-x: clip; }
+  .barra-inferior, .topo-celular { display: none; }
+
+  /* Cabeçalho escuro de cada tela (o "CASA JD. EUROPA" da referência) */
+  .cabeca { background: var(--escuro); color: var(--branco); padding: 22px 32px 26px; }
+  .cabeca-linha { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+  .cabeca .sobre { color: var(--ambar); font-size: 15px; }
+  .cabeca h1 {
+    margin: 6px 0 0; font-family: var(--cond); font-weight: 700; text-transform: uppercase;
+    font-size: 48px; line-height: .95; letter-spacing: .01em;
+  }
+  .cabeca .data { color: var(--claro-no-escuro); margin-top: 8px; font-size: 16px; }
+  .trocar {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px;
+    background: var(--ambar); color: var(--escuro); border: 0; cursor: pointer;
+    font-family: var(--cond); font-size: 17px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em;
+  }
+  .trocar svg { width: 18px; height: 18px; }
+  .conteudo { padding: 24px 32px 56px; max-width: 1180px; }
+
+  @media (max-width: 899px) {
+    body { font-size: 18px; }
+    .app { grid-template-columns: 1fr; }
+    .lateral { display: none; }
+    .topo-celular {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--escuro); color: var(--branco); padding: 10px 16px 4px;
+      position: sticky; top: 0; z-index: 5;
+    }
+    .topo-celular .marca { padding: 0; }
+    .topo-celular .marca-icone { width: 32px; height: 32px; }
+    .topo-celular .marca-nome { font-size: 20px; }
+    .topo-celular .alternar { width: 200px; }
+    .cabeca { padding: 14px 16px 20px; }
+    .cabeca h1 { font-size: 40px; }
+    .conteudo { padding: 16px 16px 120px; }
+    .barra-inferior {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
+      background: var(--escuro); padding-bottom: env(safe-area-inset-bottom);
+    }
+    .barra-inferior button {
+      min-height: 68px; border: 0; background: transparent; color: var(--branco); cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      font-family: var(--cond); font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em;
+      border-top: 4px solid transparent;
+    }
+    .barra-inferior button[aria-current="page"] { color: var(--ambar); border-top-color: var(--ambar); }
+    .barra-inferior svg { width: 26px; height: 26px; }
+  }
+
+  .tela { display: none; }
+  .tela.ativa { display: block; }
+
+  /* ================= Faixas cheias com número gigante ================= */
+  .faixas { display: grid; grid-template-columns: 2fr 1fr 1fr; }
+  .faixa {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 18px 32px; min-height: 104px; color: var(--branco);
+  }
+  .faixa .rotulo { font-family: var(--cond); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; font-size: 22px; line-height: 1.05; }
+  .faixa .sub { font-family: var(--corpo); text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 15px; opacity: .9; margin-top: 4px; }
+  .faixa .num { font-size: 76px; }
+  .faixa .num.dinheiro { font-size: 46px; white-space: nowrap; }
+  .faixa.azul { background: var(--azul); }
+  .faixa.vermelha { background: var(--vermelho); }
+  .faixa.ambar { background: var(--ambar); color: var(--escuro); }
+  .faixa.cinza { background: var(--escuro-2); }
+  @media (max-width: 899px) {
+    .faixas { grid-template-columns: 1fr; }
+    .faixa { padding: 14px 16px; min-height: 88px; }
+    .faixa .rotulo { font-size: 21px; }
+    .faixa .num { font-size: 66px; }
+    .faixa .num.dinheiro { font-size: 40px; }
+  }
+
+  /* ================= Painel: obras e frentes ================= */
+  .obra { margin-bottom: 30px; }
+  .obra-cabeca {
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
+    padding-bottom: 10px; margin-bottom: 12px; border-bottom: 3px solid var(--escuro);
+  }
+  .obra-cabeca h2 { margin: 0; font-family: var(--cond); font-weight: 700; text-transform: uppercase; letter-spacing: .03em; font-size: 28px; line-height: 1.05; }
+  .obra-cabeca .meta { color: var(--texto-suave); font-size: 15px; margin-top: 4px; }
+  .obra-medir { text-align: right; flex: none; }
+  .obra-medir .caps { font-size: 14px; color: var(--texto-suave); }
+  .obra-medir .num { font-size: 36px; color: var(--azul); }
+
+  .frente {
+    display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 20px;
+    width: 100%; margin-bottom: 10px; padding: 16px 20px 16px 22px;
+    background: var(--branco); border: 0; border-left: 10px solid var(--escuro);
+    text-align: left; cursor: pointer; min-height: 88px;
+  }
+  .frente:hover { outline: 2px solid var(--escuro); outline-offset: -2px; }
+  .frente .titulo { font-weight: 700; font-size: 21px; line-height: 1.2; }
+  .frente .linha2 { font-size: 15px; color: var(--texto-suave); margin-top: 6px; }
+  .frente .linha2 .caps { font-size: 16px; }
+  .frente .estado { font-weight: 700; }
+  .frente .lado { text-align: right; }
+  .frente .lado .num { font-size: 38px; display: block; }
+  .frente .lado .caps { font-size: 14px; color: var(--texto-suave); }
+  .barra-pct { display: flex; align-items: center; gap: 10px; margin-top: 10px; max-width: 360px; }
+  .barra-pct .trilho { flex: 1; height: 8px; background: #DCE3EA; }
+  .barra-pct .cheio { display: block; height: 100%; background: var(--escuro); }
+  .barra-pct .num { font-size: 20px; min-width: 44px; }
+
+  .frente.ok { border-left-color: var(--verde); }
+  .frente.ok .estado { color: var(--verde); }
+  .frente.at { border-left-color: var(--ambar); }
+  .frente.at .estado { color: #8A5500; }
+  /* Parada = bloco vermelho inteiro, como o item crítico da referência */
+  .frente.cr { background: var(--vermelho); border-left-color: #A62F2F; color: var(--branco); }
+  .frente.cr .linha2, .frente.cr .lado .caps { color: #FFE9E9; }
+  .frente.cr .estado { color: var(--branco); }
+  .frente.cr .barra-pct .trilho { background: rgba(255,255,255,.3); }
+  .frente.cr .barra-pct .cheio { background: var(--branco); }
+  .frente.cr:hover { outline-color: var(--escuro); }
+
+  @media (max-width: 899px) {
+    .obra-cabeca { flex-direction: column; align-items: flex-start; }
+    .obra-medir { text-align: left; }
+    .obra-cabeca h2 { font-size: 25px; }
+    .frente { grid-template-columns: 1fr; padding: 14px 16px; }
+    .frente .lado { text-align: left; display: flex; align-items: baseline; gap: 8px; }
+    .frente .lado .num { display: inline; font-size: 34px; }
+  }
+
+  /* ================= Botões ================= */
+  .botao {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    min-height: 60px; padding: 0 26px; border: 3px solid transparent; cursor: pointer;
+    font-family: var(--cond); font-size: 21px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+  }
+  .botao svg { width: 24px; height: 24px; }
+  .botao.ambar { background: var(--ambar); color: var(--escuro); }
+  .botao.escuro { background: var(--escuro); color: var(--branco); }
+  .botao.contorno { background: var(--branco); color: var(--escuro); border-color: var(--escuro); }
+  .botao.largo { width: 100%; }
+
+  /* ================= Lançar ================= */
+  .lancar { display: grid; grid-template-columns: minmax(0, 640px) minmax(0, 1fr); gap: 24px; align-items: start; }
+  @media (max-width: 1099px) { .lancar { grid-template-columns: minmax(0, 1fr); } }
+  .form { background: var(--branco); padding: 22px; min-width: 0; }
+  .campo { margin-bottom: 22px; }
+  .campo > .caps, .campo > label { display: block; font-family: var(--cond); text-transform: uppercase; letter-spacing: .06em; font-weight: 700; font-size: 18px; margin-bottom: 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    min-height: 50px; max-width: 100%; padding: 8px 16px; border: 2px solid var(--escuro);
+    background: var(--branco); color: var(--escuro); cursor: pointer; text-align: left;
+    font-weight: 700; font-size: 17px; white-space: normal;
+  }
+  .chip[aria-pressed="true"] { background: var(--escuro); color: var(--branco); }
+  .entrada { width: 100%; min-height: 54px; padding: 0 14px; border: 2px solid var(--escuro); background: var(--branco); font-size: 18px; border-radius: 0; }
+  .entrada:focus { outline: 3px solid var(--ambar); outline-offset: 0; }
+  .item-escolhido { margin-top: 10px; padding: 14px 16px; background: var(--fundo); border-left: 8px solid var(--azul); }
+  .item-escolhido .cod { font-family: var(--cond); font-weight: 700; color: var(--azul); font-size: 20px; }
+  .item-escolhido .desc { font-weight: 700; font-size: 18px; }
+  .item-escolhido .saldo { font-size: 15px; color: var(--texto-suave); margin-top: 4px; }
+  .quantidade { display: flex; align-items: stretch; }
+  .quantidade input {
+    flex: 1; min-width: 0; min-height: 92px; padding: 0 18px; text-align: right;
+    font-family: var(--cond); font-size: 64px; font-weight: 700; border: 3px solid var(--escuro); border-right: 0; border-radius: 0;
+  }
+  .quantidade input:focus { outline: 3px solid var(--ambar); outline-offset: 0; }
+  .quantidade .unidade { display: grid; place-items: center; min-width: 84px; background: var(--escuro); color: var(--branco); font-family: var(--cond); font-size: 34px; font-weight: 700; }
+  .dica { font-size: 15px; color: var(--texto-suave); margin-top: 6px; }
+  .duas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .fotos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .foto { aspect-ratio: 1; position: relative; background: linear-gradient(160deg, #8C7A63, #6B5B47 55%, #4F4436); }
+  .foto.b { background: linear-gradient(170deg, #9AA6AE, #6F7B83 45%, #5A4E40); }
+  .foto span { position: absolute; left: 0; bottom: 0; background: var(--escuro); color: #fff; font-family: var(--cond); font-weight: 700; font-size: 15px; padding: 2px 8px; }
+  .foto-nova {
+    aspect-ratio: 1; border: 3px dashed var(--escuro); background: var(--fundo); color: var(--escuro); cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    font-family: var(--cond); font-size: 17px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
+  }
+  .foto-nova svg { width: 32px; height: 32px; }
+
+  .hoje { min-width: 0; }
+  .hoje-titulo { background: var(--escuro); color: var(--branco); padding: 14px 18px; font-family: var(--cond); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: 20px; }
+  .lanc { display: flex; justify-content: space-between; gap: 12px; padding: 14px 18px; background: var(--branco); border-left: 8px solid var(--escuro); margin-top: 8px; }
+  .lanc .o-que { font-weight: 700; font-size: 18px; }
+  .lanc .onde { font-size: 15px; color: var(--texto-suave); margin-top: 2px; }
+  .lanc .qtd { font-family: var(--cond); font-size: 32px; font-weight: 700; white-space: nowrap; text-align: right; line-height: 1; }
+  .lanc .quem { font-family: var(--cond); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; font-size: 14px; color: var(--texto-suave); text-align: right; margin-top: 4px; }
+
+  .aviso-salvo {
+    position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%) translateY(20px);
+    background: var(--verde); color: #fff; padding: 16px 24px; opacity: 0; pointer-events: none; z-index: 9;
+    font-family: var(--cond); font-weight: 700; font-size: 20px; text-transform: uppercase; letter-spacing: .05em;
+    transition: opacity .2s, transform .2s;
+  }
+  .aviso-salvo.mostra { opacity: 1; transform: translateX(-50%) translateY(0); }
+  @media (min-width: 900px) { .aviso-salvo { bottom: 32px; } }
+
+  /* ================= Medição ================= */
+  .etapas { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--escuro-2); }
+  .etapa { padding: 14px 32px; color: var(--claro-no-escuro); font-family: var(--cond); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: 18px; border-top: 5px solid transparent; }
+  .etapa.atual { color: var(--escuro); background: var(--ambar); }
+  .aviso-bm { display: flex; gap: 14px; align-items: flex-start; padding: 16px 20px; margin-bottom: 18px; background: var(--branco); border-left: 10px solid var(--ambar); font-size: 17px; }
+  .aviso-bm svg { width: 26px; height: 26px; color: #8A5500; }
+  .tabela-bm { width: 100%; border-collapse: collapse; background: var(--branco); }
+  .tabela-bm th { text-align: left; padding: 12px 14px; background: var(--escuro); color: var(--branco); font-family: var(--cond); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: 15px; }
+  .tabela-bm td { padding: 14px; border-bottom: 2px solid var(--fundo); vertical-align: top; }
+  .tabela-bm .dir { text-align: right; }
+  .tabela-bm .cod { font-family: var(--cond); font-weight: 700; color: var(--azul); font-size: 19px; }
+  .tabela-bm .desc { font-weight: 600; }
+  .tabela-bm .q { font-family: var(--cond); font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tabela-bm .q.forte { font-size: 23px; font-weight: 700; }
+  .tabela-bm td.desc-cel { min-width: 190px; }
+  .tabela-bm th { font-size: 14px; }
+  .tabela-bm th, .tabela-bm td { padding-left: 10px; padding-right: 10px; }
+  .tabela-rolar { overflow-x: auto; }
+  .tabela-bm .saldo-baixo { color: #B03030; font-weight: 700; }
+  .tabela-bm tfoot td { background: var(--azul); color: var(--branco); border: 0; }
+  .tabela-bm tfoot .caps { font-size: 20px; }
+  .tabela-bm tfoot .q.forte { font-size: 36px; }
+  .acoes-bm { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+  @media (max-width: 899px) {
+    .etapa { padding: 12px 8px; font-size: 15px; text-align: center; }
+    .tabela-bm thead { display: none; }
+    .tabela-bm, .tabela-bm tbody, .tabela-bm tr, .tabela-bm td, .tabela-bm tfoot { display: block; width: 100%; }
+    .tabela-bm tbody tr { padding: 14px 16px; margin-bottom: 8px; border-left: 8px solid var(--azul); background: var(--branco); }
+    .tabela-bm td { border: 0; padding: 2px 0; text-align: left !important; }
+    .tabela-bm td[data-r] { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+    .tabela-bm td[data-r]::before { content: attr(data-r); font-family: var(--cond); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; font-size: 15px; color: var(--texto-suave); }
+    .tabela-bm td.desc-cel { margin-bottom: 6px; }
+    .tabela-bm tfoot tr { padding: 16px; }
+    .tabela-bm tfoot td[data-r]::before { color: #D6E4F2; font-size: 18px; }
+    .acoes-bm .botao { flex: 1 1 100%; }
+  }
+  @media (min-width: 900px) { .tabela-bm .so-cel { display: none; } }
+  @media (max-width: 899px) { .tabela-bm .so-largo { display: none !important; } }
+
+  /* ================= Estado vazio ================= */
+  .vazio { background: var(--branco); border-left: 10px solid var(--escuro); padding: 48px 32px; text-align: center; }
+  .vazio-icone { width: 104px; height: 104px; margin: 0 auto 20px; background: var(--ambar); color: var(--escuro); display: grid; place-items: center; }
+  .vazio-icone svg { width: 54px; height: 54px; }
+  .vazio h2 { margin: 0 0 10px; font-family: var(--cond); font-weight: 700; text-transform: uppercase; letter-spacing: .03em; font-size: 34px; line-height: 1.05; }
+  .vazio p { margin: 0 auto 26px; max-width: 460px; color: var(--texto-suave); font-size: 18px; }
+
+  /* Mestre não vê R$ */
+  body.mestre .so-eng { display: none !important; }
+  body:not(.mestre) .so-mestre { display: none !important; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-painel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></symbol>
+  <symbol id="i-lancar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><rect x="3" y="3" width="18" height="18"/><path d="M12 8v8M8 12h8"/></symbol>
+  <symbol id="i-medicao" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 17 17 3l4 4L7 21H3z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/></symbol>
+  <symbol id="i-fotos" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></symbol>
+  <symbol id="i-capacete" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M3 17h18M5 17v-3a7 7 0 0 1 14 0v3"/><path d="M10 7.5V5h4v2.5"/></symbol>
+  <symbol id="i-alerta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/></symbol>
+  <symbol id="i-baixar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="square"><path d="m5 12 5 5 9-10"/></symbol>
+  <symbol id="i-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"><path d="m7 10 5 5 5-5"/></symbol>
+</svg>
+
+<div class="app">
+  <aside class="lateral" aria-label="Menu principal">
+    <div class="marca">
+      <div class="marca-icone"><svg><use href="#i-capacete"/></svg></div>
+      <div class="marca-nome">Minha Obra</div>
+    </div>
+    <nav class="nav" id="nav-lateral"></nav>
+    <div class="perfil">
+      <div class="perfil-rotulo">Ver a prévia como</div>
+      <div class="alternar">
+        <button type="button" data-perfil="eng" aria-pressed="true">Engenheiro</button>
+        <button type="button" data-perfil="mestre" aria-pressed="false">Mestre</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="principal">
+    <div class="topo-celular">
+      <div class="marca">
+        <div class="marca-icone"><svg width="20" height="20"><use href="#i-capacete"/></svg></div>
+        <div class="marca-nome">Minha Obra</div>
+      </div>
+      <div class="alternar">
+        <button type="button" data-perfil="eng" aria-pressed="true">Engenheiro</button>
+        <button type="button" data-perfil="mestre" aria-pressed="false">Mestre</button>
+      </div>
+    </div>
+
+    <!-- ================= PAINEL ================= -->
+    <section class="tela" id="painel" aria-labelledby="t-painel">
+      <header class="cabeca">
+        <div class="cabeca-linha">
+          <div>
+            <div class="sobre caps">Obras · quinta, 26 de novembro</div>
+            <h1 id="t-painel">Todas as obras</h1>
+          </div>
+          <button class="trocar" type="button">Trocar <svg><use href="#i-seta"/></svg></button>
+        </div>
+      </header>
+      <div class="faixas">
+        <div class="faixa azul so-eng">
+          <div><div class="rotulo">Já dá para medir</div><div class="sub">Lançado no campo, fora de boletim</div></div>
+          <div class="num dinheiro" id="total-medir"></div>
+        </div>
+        <div class="faixa azul so-mestre">
+          <div><div class="rotulo">Seus lançamentos na semana</div><div class="sub">Último hoje, 10:42</div></div>
+          <div class="num">23</div>
+        </div>
+        <div class="faixa vermelha">
+          <div><div class="rotulo">Frentes<br>paradas</div></div>
+          <div class="num" id="n-paradas"></div>
+        </div>
+        <div class="faixa ambar">
+          <div><div class="rotulo">Frentes<br>atrasadas</div></div>
+          <div class="num" id="n-atrasadas"></div>
+        </div>
+      </div>
+      <div class="conteudo" id="lista-obras"></div>
+    </section>
+
+    <!-- ================= LANÇAR ================= -->
+    <section class="tela" id="lancar" aria-labelledby="t-lancar">
+      <header class="cabeca">
+        <div class="cabeca-linha">
+          <div>
+            <div class="sobre caps">Obra · SES Natal Zona Sul</div>
+            <h1 id="t-lancar">Lançar produção</h1>
+            <div class="data">O que foi executado hoje, com foto</div>
+          </div>
+          <button class="trocar" type="button">Trocar <svg><use href="#i-seta"/></svg></button>
+        </div>
+      </header>
+      <div class="conteudo">
+        <div class="lancar">
+          <form class="form" onsubmit="return salvarLancamento(event)">
+            <div class="campo">
+              <div class="caps">Frente de serviço</div>
+              <div class="chips">
+                <button type="button" class="chip" aria-pressed="true">Rede coletora — R. Pastor Gabriel Ferreira</button>
+                <button type="button" class="chip" aria-pressed="false">Ligações — Cidade Satélite</button>
+                <button type="button" class="chip" aria-pressed="false">Elevatória EE-07</button>
+              </div>
+            </div>
+            <div class="campo">
+              <label for="busca-item">Serviço da planilha</label>
+              <input class="entrada" id="busca-item" type="search" placeholder="Busque por código ou nome">
+              <div class="item-escolhido">
+                <div><span class="cod">3.2.1</span> <span class="desc">Assentamento de tubo PVC ocre DN 150</span></div>
+                <div class="saldo">Saldo do contrato: <strong class="cond" style="font-size:19px">2.868 m</strong> de 8.400 m</div>
+              </div>
+            </div>
+            <div class="campo">
+              <label for="qtd">Quantidade de hoje</label>
+              <div class="quantidade">
+                <input id="qtd" inputmode="decimal" value="36,0" aria-describedby="qtd-dica">
+                <div class="unidade">m</div>
+              </div>
+              <div class="dica" id="qtd-dica">Use vírgula para os decimais.</div>
+            </div>
+            <div class="campo duas">
+              <div>
+                <label for="de" class="caps" style="display:block;font-weight:700;font-size:18px;margin-bottom:8px">Do PV</label>
+                <input class="entrada" id="de" value="PV-128">
+              </div>
+              <div>
+                <label for="ate" class="caps" style="display:block;font-weight:700;font-size:18px;margin-bottom:8px">Até o PV</label>
+                <input class="entrada" id="ate" value="PV-131">
+              </div>
+            </div>
+            <div class="campo">
+              <div class="caps">Fotos do serviço</div>
+              <div class="fotos">
+                <div class="foto" role="img" aria-label="Foto da vala com tubo assentado"><span>10:38</span></div>
+                <div class="foto b" role="img" aria-label="Foto do PV-131"><span>10:41</span></div>
+                <button type="button" class="foto-nova"><svg><use href="#i-fotos"/></svg>Tirar foto</button>
+              </div>
+            </div>
+            <button class="botao ambar largo" type="submit"><svg><use href="#i-check"/></svg>Salvar lançamento</button>
+          </form>
+
+          <div class="hoje">
+            <div class="hoje-titulo">Lançado hoje nesta obra</div>
+            <div class="lanc">
+              <div><div class="o-que">3.2.1 Tubo PVC DN 150</div><div class="onde">PV-124 a PV-128, Rua Pastor Gabriel Ferreira</div></div>
+              <div><div class="qtd">42,5 m</div><div class="quem">Edson · 07:55</div></div>
+            </div>
+            <div class="lanc">
+              <div><div class="o-que">3.4.2 Escavação de vala até 2 m</div><div class="onde">PV-124 a PV-131</div></div>
+              <div><div class="qtd">96,8 m³</div><div class="quem">Edson · 08:20</div></div>
+            </div>
+            <div class="lanc">
+              <div><div class="o-que">5.2.1 Poço de visita em concreto</div><div class="onde">PV-128</div></div>
+              <div><div class="qtd">1 un</div><div class="quem">Edson · 09:10</div></div>
+            </div>
+            <div class="lanc">
+              <div><div class="o-que">4.1.3 Ligação domiciliar</div><div class="onde">Rua Ver. Manoel Sátiro, 210 a 248</div></div>
+              <div><div class="qtd">7 un</div><div class="quem">Josué · 10:05</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="aviso-salvo" id="aviso-salvo" role="status">Salvo: 36,0 m de tubo DN 150</div>
+    </section>
+
+    <!-- ================= MEDIÇÃO ================= -->
+    <section class="tela" id="medicao" aria-labelledby="t-medicao">
+      <header class="cabeca">
+        <div class="cabeca-linha">
+          <div>
+            <div class="sobre caps">Obra · SES Natal Zona Sul · contrato 014/2025</div>
+            <h1 id="t-medicao">BM 07</h1>
+            <div class="data">Período de 26/10 a 25/11/2026</div>
+          </div>
+          <button class="trocar" type="button">Trocar <svg><use href="#i-seta"/></svg></button>
+        </div>
+      </header>
+      <div class="faixas" style="grid-template-columns:1fr">
+        <div class="faixa azul so-eng">
+          <div><div class="rotulo">Valor deste boletim</div><div class="sub">Montado com 41 lançamentos do campo</div></div>
+          <div class="num dinheiro" id="bm-total"></div>
+        </div>
+        <div class="faixa azul so-mestre">
+          <div><div class="rotulo">Itens neste boletim</div><div class="sub">Montado com 41 lançamentos do campo</div></div>
+          <div class="num">7</div>
+        </div>
+      </div>
+      <div class="etapas" aria-label="Situação do boletim">
+        <div class="etapa atual">Rascunho</div>
+        <div class="etapa">Enviado</div>
+        <div class="etapa">Aprovado</div>
+        <div class="etapa">Pago</div>
+      </div>
+      <div class="conteudo">
+        <div class="aviso-bm">
+          <svg><use href="#i-alerta"/></svg>
+          <div><strong>2 lançamentos sem foto</strong> neste período: Elevatória EE-07, dias 18 e 19/11. A fiscalização costuma pedir.<br><strong>1 item com saldo acabando</strong> (marcado com ▲ em vermelho): recomposição de pavimento, sobram 88 m².</div>
+        </div>
+        <div class="tabela-rolar">
+        <table class="tabela-bm">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th class="dir">Contratado</th>
+              <th class="dir">Já medido</th>
+              <th class="dir">Neste BM</th>
+              <th class="dir">Saldo</th>
+              <th class="dir so-eng">Preço unit.</th>
+              <th class="dir so-eng">Valor</th>
+            </tr>
+          </thead>
+          <tbody id="itens-bm"></tbody>
+          <tfoot class="so-eng">
+            <tr>
+              <td colspan="6" class="dir caps so-largo">Total do BM 07</td>
+              <td class="dir q forte" data-r="Total do BM 07" id="bm-total-rodape"></td>
+            </tr>
+          </tfoot>
+        </table>
+        </div>
+        <div class="acoes-bm">
+          <button class="botao escuro" type="button"><svg><use href="#i-check"/></svg>Fechar boletim</button>
+          <button class="botao contorno" type="button"><svg><use href="#i-baixar"/></svg>Baixar em Excel</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= FOTOS (estado vazio) ================= -->
+    <section class="tela" id="fotos" aria-labelledby="t-fotos">
+      <header class="cabeca">
+        <div class="cabeca-linha">
+          <div>
+            <div class="sobre caps">Fotos · obra</div>
+            <h1 id="t-fotos">Pavimentação Planalto</h1>
+          </div>
+          <button class="trocar" type="button">Trocar <svg><use href="#i-seta"/></svg></button>
+        </div>
+      </header>
+      <div class="conteudo">
+        <div class="vazio">
+          <div class="vazio-icone"><svg><use href="#i-fotos"/></svg></div>
+          <h2>Ainda sem fotos nesta obra</h2>
+          <p>As fotos entram junto com cada lançamento, já com a frente e o trecho certos. Comece pelo serviço de hoje.</p>
+          <button class="botao ambar" type="button" data-ir="lancar"><svg><use href="#i-lancar"/></svg>Lançar com foto</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="barra-inferior" id="nav-inferior" aria-label="Menu principal"></nav>
+</div>
+
+<script>
+  const brl = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+  const brl2 = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const n = (v, d = 0) => v.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+  // ---------- Telas e navegação ----------
+  const telas = [
+    { id: 'painel',  nome: 'Início',  icone: 'i-painel' },
+    { id: 'lancar',  nome: 'Lançar',  icone: 'i-lancar' },
+    { id: 'medicao', nome: 'Medição', icone: 'i-medicao' },
+    { id: 'fotos',   nome: 'Fotos',   icone: 'i-fotos' },
+  ];
+  const botaoNav = t => `<button type="button" data-ir="${t.id}"><svg aria-hidden="true"><use href="#${t.icone}"/></svg><span>${t.nome}</span></button>`;
+  document.getElementById('nav-lateral').innerHTML = telas.map(botaoNav).join('');
+  document.getElementById('nav-inferior').innerHTML = telas.map(botaoNav).join('');
+
+  function ir(id) {
+    if (!telas.some(t => t.id === id)) id = 'painel';
+    document.querySelectorAll('.tela').forEach(s => s.classList.toggle('ativa', s.id === id));
+    document.querySelectorAll('nav [data-ir]').forEach(b => b.dataset.ir === id ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+    try { history.replaceState(null, '', '#' + id); } catch (e) {}
+    window.scrollTo(0, 0);
+  }
+
+  document.addEventListener('click', e => {
+    const irPara = e.target.closest('[data-ir]');
+    if (irPara) { ir(irPara.dataset.ir); return; }
+
+    const perfil = e.target.closest('[data-perfil]');
+    if (perfil) {
+      const mestre = perfil.dataset.perfil === 'mestre';
+      document.body.classList.toggle('mestre', mestre);
+      document.querySelectorAll('[data-perfil]').forEach(x => x.setAttribute('aria-pressed', String((x.dataset.perfil === 'mestre') === mestre)));
+      return;
+    }
+
+    const chip = e.target.closest('.chips .chip');
+    if (chip) chip.parentElement.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', String(x === chip)));
+  });
+
+  // ---------- Dados de exemplo ----------
+  const ESTADO = {
+    ok: () => 'Em dia',
+    at: d => `Atrasada há ${d} dias`,
+    cr: d => `Parada há ${d} dias`,
+  };
+  const obras = [
+    {
+      nome: 'SES Natal Zona Sul — RN 308',
+      meta: 'Contrato 014/2025 · CAERN · prazo final 30/06/2027 · último BM em 25/10',
+      frentes: [
+        { nome: 'Rede coletora — R. Pastor Gabriel Ferreira', motivo: 'Falta tubo PVC DN 150', st: 'cr', dias: 6, pct: 58, valor: 48327, qtd: '412 m' },
+        { nome: 'Estação elevatória EE-07', motivo: 'Fim previsto 13/11, concretagem da laje', st: 'at', dias: 12, pct: 81, valor: 9860, qtd: '14,2 m³' },
+        { nome: 'Ligações domiciliares — Cidade Satélite', motivo: '312 de 495 ligações', st: 'ok', dias: 0, pct: 63, valor: 21740, qtd: '58 un' },
+      ],
+    },
+    {
+      nome: 'ETE Jundiaí/Guarapes',
+      meta: 'Contrato 022/2025 · CAERN · prazo final 15/03/2027 · último BM em 31/10',
+      frentes: [
+        { nome: 'Lagoa facultativa L-2 — escavação e aterro', motivo: 'Fim previsto 21/11, solo encharcado', st: 'at', dias: 4, pct: 74, valor: 112450, qtd: '3.860 m³' },
+        { nome: 'Casa de química', motivo: 'Chuva desde segunda', st: 'cr', dias: 2, pct: 35, valor: 6180, qtd: '92 m²' },
+        { nome: 'Emissário DN 400', motivo: 'Estaca 42 a estaca 61', st: 'ok', dias: 0, pct: 47, valor: 37200, qtd: '186 m' },
+      ],
+    },
+    {
+      nome: 'Pavimentação e meio-fio — Planalto',
+      meta: 'Contrato 031/2026 · Prefeitura · prazo final 20/02/2027 · ainda sem BM',
+      frentes: [
+        { nome: 'Meio-fio — Rua das Acácias', motivo: '1.240 m de 1.980 m', st: 'ok', dias: 0, pct: 63, valor: 18600, qtd: '620 m' },
+        { nome: 'Pavimento intertravado — Rua Jaguarari', motivo: 'Base compactada até a estaca 18', st: 'ok', dias: 0, pct: 22, valor: 0, qtd: '0 m²' },
+      ],
+    },
+  ];
+
+  const ordem = { cr: 0, at: 1, ok: 2 };
+  let total = 0, paradas = 0, atrasadas = 0;
+  document.getElementById('lista-obras').innerHTML = obras.map(o => {
+    const fs = [...o.frentes].sort((a, b) => ordem[a.st] - ordem[b.st] || b.dias - a.dias);
+    const tObra = fs.reduce((s, f) => s + f.valor, 0);
+    total += tObra;
+    fs.forEach(f => { if (f.st === 'cr') paradas++; if (f.st === 'at') atrasadas++; });
+    return `
+      <article class="obra">
+        <div class="obra-cabeca">
+          <div>
+            <h2>${o.nome}</h2>
+            <div class="meta">${o.meta}</div>
+          </div>
+          <div class="obra-medir so-eng">
+            <div class="caps">A medir nesta obra</div>
+            <div class="num">${brl(tObra)}</div>
+          </div>
+        </div>
+        ${fs.map(f => `
+          <button type="button" class="frente ${f.st}" data-ir="lancar">
+            <span>
+              <span class="titulo" style="display:block">${f.nome}</span>
+              <span class="linha2" style="display:block"><span class="caps estado">${ESTADO[f.st](f.dias)}</span> · ${f.motivo}</span>
+              <span class="barra-pct"><span class="trilho"><span class="cheio" style="width:${f.pct}%"></span></span><span class="num">${f.pct}%</span></span>
+            </span>
+            <span class="lado">
+              <span class="num so-eng">${brl(f.valor)}</span>
+              <span class="num so-mestre">${f.qtd}</span>
+              <span class="caps">a medir</span>
+            </span>
+          </button>`).join('')}
+      </article>`;
+  }).join('');
+  document.getElementById('total-medir').textContent = brl(total);
+  document.getElementById('n-paradas').textContent = paradas;
+  document.getElementById('n-atrasadas').textContent = atrasadas;
+
+  // ---------- Boletim ----------
+  const itens = [
+    { cod: '3.2.1', desc: 'Assentamento de tubo PVC ocre DN 150',   un: 'm',  contr: 8400,  ant: 5120, per: 412,    pu: 117.30 },
+    { cod: '3.4.2', desc: 'Escavação mecânica de vala até 2 m',     un: 'm³', contr: 14200, ant: 8930, per: 1046.5, pu: 18.75 },
+    { cod: '3.6.1', desc: 'Reaterro compactado de vala',            un: 'm³', contr: 12600, ant: 7410, per: 918.2,  pu: 14.90 },
+    { cod: '4.1.3', desc: 'Ligação domiciliar de esgoto',           un: 'un', contr: 495,   ant: 254,  per: 58,     pu: 374.80 },
+    { cod: '5.2.1', desc: 'Poço de visita em concreto, h até 2 m',  un: 'un', contr: 96,    ant: 61,   per: 9,      pu: 2860.00 },
+    { cod: '6.1.4', desc: 'Recomposição de pavimento asfáltico',    un: 'm²', contr: 9800,  ant: 9310, per: 402,    pu: 96.40 },
+    { cod: '7.3.2', desc: 'Concreto estrutural fck 30 MPa (EE-07)', un: 'm³', contr: 128,   ant: 96.4, per: 14.2,   pu: 694.37 },
+  ];
+  const casas = un => (un === 'un' ? 0 : 1);
+  let tBM = 0;
+  document.getElementById('itens-bm').innerHTML = itens.map(i => {
+    const v = i.per * i.pu; tBM += v;
+    const saldo = i.contr - i.ant - i.per;
+    const baixo = saldo / i.contr < 0.05;
+    return `<tr>
+      <td class="desc-cel"><span class="cod">${i.cod}</span> <span class="desc">${i.desc}</span></td>
+      <td class="dir q" data-r="Contratado">${n(i.contr, casas(i.un))} ${i.un}</td>
+      <td class="dir q" data-r="Já medido">${n(i.ant, casas(i.un))} ${i.un}</td>
+      <td class="dir q forte" data-r="Neste BM">${n(i.per, casas(i.un))} ${i.un}</td>
+      <td class="dir q ${baixo ? 'saldo-baixo' : ''}" data-r="Saldo">${baixo ? '▲ ' : ''}${n(saldo, casas(i.un))} ${i.un}</td>
+      <td class="dir q so-eng" data-r="Preço unit.">${brl2(i.pu)}</td>
+      <td class="dir q forte so-eng" data-r="Valor">${brl2(v)}</td>
+    </tr>`;
+  }).join('');
+  document.getElementById('bm-total').textContent = brl(tBM);
+  document.getElementById('bm-total-rodape').textContent = brl2(tBM);
+
+  // ---------- Salvar (só visual) ----------
+  function salvarLancamento(e) {
+    e.preventDefault();
+    const a = document.getElementById('aviso-salvo');
+    a.classList.add('mostra');
+    setTimeout(() => a.classList.remove('mostra'), 2600);
+    return false;
+  }
+
+  ir(location.hash.slice(1) || 'painel');
+</script>
+</body>
+</html>
