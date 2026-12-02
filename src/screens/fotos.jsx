@@ -16,7 +16,9 @@ export function GradeDeFotos({ fotos }) {
           key={f.id} className={`foto t${k % 3}`} role="img" aria-label={f.legenda}
           style={f.url ? fundoDeFoto(f.url) : undefined}
         >
-          <span className="hora">{dataCurta(f.tirada_em)} {hora(f.tirada_em)}</span>
+          {f.fora_do_dia
+            ? <span className="hora fora">Tirada em {dataCurta(f.tirada_em)} {hora(f.tirada_em)}</span>
+            : <span className="hora">{dataCurta(f.tirada_em)} {hora(f.tirada_em)}</span>}
           <figcaption>{f.legenda}{f.autor ? ` · ${f.autor.split(' ')[0]}` : ''}</figcaption>
         </figure>
       ))}

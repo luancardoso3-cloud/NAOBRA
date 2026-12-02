@@ -1,6 +1,8 @@
 // Peças reutilizáveis da interface. Nada de regra de negócio aqui.
 import { createContext, useContext, useEffect, useId, useRef, useState } from 'react'
 import { useSessao } from '../lib/SessaoContext.jsx'
+import { quandoFoiTirada, foraDoDia } from '../lib/fotos.js'
+import { dataCurta } from '../lib/formato.js'
 
 // ---------------------------------------------------------------- ícones (SVG, nunca emoji)
 const CAMINHOS = {
@@ -154,7 +156,11 @@ const ehFoto = (a) => a.type.startsWith('image/') || (!a.type && EXTENSOES_DE_FO
 // Aspas no url() para endereço com espaço ou parêntese não quebrar o CSS.
 export const fundoDeFoto = (url) => ({ backgroundImage: `url("${encodeURI(url)}")`, backgroundSize: 'cover', backgroundPosition: 'center' })
 
-export function CampoDeFotos({ rotulo = 'Fotos', fotos, aoMudar }) {
+// `aoMudar` é um setState: recebe uma função que calcula a lista nova.
+// Foto com `lendo: true` ainda não tem a data: o formulário espera para salvar.
+// Foto com `salva: true` já está gravada: mostra a legenda sem editar e pode ser removida.
+// `dia` ('AAAA-MM-DD') é o dia do diário ou lançamento: foto de outro dia ganha o selo.
+export function CampoDeFotos({ rotulo = 'Fotos', fotos, aoMudar, dia }) {
   const id = useId()
   const camera = useRef(null)
   const galeria = useRef(null)
@@ -166,15 +172,25 @@ export function CampoDeFotos({ rotulo = 'Fotos', fotos, aoMudar }) {
     e.target.value = ''
     const imagens = arquivos.filter(ehFoto)
     setErro(imagens.length < arquivos.length ? 'Só dá para anexar foto (imagem). O outro arquivo ficou de fora.' : null)
-    if (imagens.length) aoMudar([...fotos, ...imagens.map((a, k) => ({ id: `${Date.now()}-${k}`, url: URL.createObjectURL(a), legenda: '' }))])
+    if (!imagens.length) return
+    // A foto entra na lista já, para não se perder se a leitura demorar; a data vem depois.
+    const novas = imagens.map((a, k) => ({ id: `${Date.now()}-${k}`, url: URL.createObjectURL(a), legenda: '', tirada_em: null, lendo: true }))
+    aoMudar((lista) => [...lista, ...novas])
+    novas.forEach(async ({ id: fotoId }, k) => {
+      // A data da câmera (EXIF) fica no começo do arquivo.
+      const bytes = await imagens[k].slice(0, 256 * 1024).arrayBuffer().catch(() => null)
+      const tirada_em = quandoFoiTirada(bytes, imagens[k].lastModified)
+      aoMudar((lista) => lista.map((x) => (x.id === fotoId ? { ...x, tirada_em, lendo: false } : x)))
+    })
   }
 
   function remover(fotoId) {
     const f = fotos.find((x) => x.id === fotoId)
-    if (f) URL.revokeObjectURL(f.url)
-    aoMudar(fotos.filter((x) => x.id !== fotoId))
+    if (f && !f.salva) URL.revokeObjectURL(f.url)
+    aoMudar((lista) => lista.filter((x) => x.id !== fotoId))
     setRemovendo(null)
   }
+  const removendoSalva = fotos.find((x) => x.id === removendo)?.salva
 
   return (
     <div className="campo">
@@ -183,14 +199,15 @@ export function CampoDeFotos({ rotulo = 'Fotos', fotos, aoMudar }) {
         <button type="button" className="foto-nova" onClick={() => camera.current?.click()}><Icon nome="fotos" />Tirar foto</button>
         <button type="button" className="foto-nova" onClick={() => galeria.current?.click()}><Icon nome="galeria" />Escolher da galeria</button>
         {fotos.map((f, k) => (
-          <figure key={f.id} className="foto" style={fundoDeFoto(f.url)}>
+          <figure key={f.id} className={`foto t${k % 3}`} style={f.url ? fundoDeFoto(f.url) : undefined}>
+            {foraDoDia(f.tirada_em, dia) && <span className="hora fora">Tirada em {dataCurta(f.tirada_em)}</span>}
             <button type="button" className="foto-remover" onClick={() => setRemovendo(f.id)} aria-label={`Remover a foto ${k + 1}`}>Remover</button>
-            <input
+            {f.salva ? <figcaption>{f.legenda}</figcaption> : <input
               className="foto-legenda" value={f.legenda} placeholder="Legenda (opcional)" aria-label={`Legenda da foto ${k + 1}`} enterKeyHint="done"
               // Enter aqui fecha o teclado; não pode enviar o formulário em volta.
               onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur() } }}
-              onChange={(e) => aoMudar(fotos.map((x) => (x.id === f.id ? { ...x, legenda: e.target.value } : x)))}
-            />
+              onChange={(e) => { const legenda = e.target.value; aoMudar((lista) => lista.map((x) => (x.id === f.id ? { ...x, legenda } : x))) }}
+            />}
           </figure>
         ))}
       </div>
@@ -199,7 +216,10 @@ export function CampoDeFotos({ rotulo = 'Fotos', fotos, aoMudar }) {
       {erro && <div className="erro-campo" role="alert" style={{ marginTop: 8 }}>{erro}</div>}
       {removendo && (
         <Confirmar
-          titulo="Remover esta foto?" texto="Ela ainda não foi salva, então não volta depois." rotulo="Remover" perigo
+          titulo="Remover esta foto?" rotulo="Remover" perigo
+          texto={removendoSalva
+            ? 'Ela sai do diário quando você clicar em Salvar. Se cancelar o formulário, ela fica.'
+            : 'Ela ainda não foi salva, então não volta depois.'}
           aoConfirmar={() => remover(removendo)} aoFechar={() => setRemovendo(null)}
         />
       )}

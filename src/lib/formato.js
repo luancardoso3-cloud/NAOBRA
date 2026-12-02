@@ -61,3 +61,5 @@ export const diaDaSemana = (iso) =>
   lerData(iso).toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '')
 
 export const hora = (dataHora) => String(dataHora).slice(11, 16)
+
+export const mesCurto = (iso) => lerData(iso).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')

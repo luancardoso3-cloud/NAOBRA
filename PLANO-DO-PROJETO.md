@@ -75,7 +75,7 @@ O mestre lança no celular, no próprio dia: o diário, as quantidades executada
 ### Diário de obra
 - **Abre em:** calendário por obra; um diário por obra por dia.
 - **Mostra:** data; clima de manhã e de tarde (Bom / Nublado / Chuva / Impraticável); efetivo (quantas pessoas por função: pedreiro, servente, operador, encanador…); equipamentos no canteiro; serviços do dia (puxa sozinho os lançamentos de produção daquele dia); paralisações e ocorrências; visitas (fiscalização, concessionária); fotos.
-- **Ações:** criar e editar no mesmo dia; o engenheiro confere e assina (depois disso trava). Exportar o diário em PDF para entregar à fiscalização. [AINDA NÃO RESPONDIDO — a fiscalização exige um modelo próprio de diário?]
+- **Ações:** criar no mesmo dia; editar (inclusive fotos) de qualquer dia que passou, enquanto não houver assinatura (decisão de 27/11/2026); o engenheiro confere e assina (depois disso trava). Exportar o diário em PDF para entregar à fiscalização. [AINDA NÃO RESPONDIDO — a fiscalização exige um modelo próprio de diário?]
 - **Vazio:** "Sem diário hoje nesta obra. Toque para abrir o diário do dia."
 - **Nasce e morre:** o mestre abre e preenche; o engenheiro assina.
 

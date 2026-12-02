@@ -347,6 +347,10 @@ textarea.entrada { min-height: 110px; padding: 12px 14px; resize: vertical; }
   font-family: var(--cond); font-size: 17px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
 }
 .foto-nova svg { width: 32px; height: 32px; }
+.foto .hora.fora { background: var(--ambar); color: var(--escuro); }
+/* No formulário a foto é pequena e tem o Remover em cima: o selo desce e a legenda fica em uma linha. */
+.fotos.tres .hora.fora { top: 36px; font-size: 14px; padding: 2px 4px; white-space: nowrap; }
+.fotos.tres figcaption { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .foto-nova { text-align: center; padding: 6px; cursor: pointer; }
 .foto-remover { position: absolute; right: 0; top: 0; min-height: 36px; padding: 4px 10px; border: 0; background: var(--escuro); color: #fff; font-family: var(--cond); font-weight: 700; font-size: 15px; text-transform: uppercase; cursor: pointer; }
 .foto-legenda { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; min-width: 0; box-sizing: border-box; border: 0; background: rgba(19,43,64,.88); color: #fff; font: inherit; font-size: 14px; padding: 6px 8px; }

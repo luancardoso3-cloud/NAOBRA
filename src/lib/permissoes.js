@@ -50,6 +50,17 @@ export const podeGerirObras = (papel) => papel === 'engenheiro'
 export const podeGerirBoletim = (papel) => papel === 'engenheiro'
 export const podeAssinarDiario = (papel) => papel === 'engenheiro'
 
+// Diário novo só se abre no próprio dia. O que já existe se edita, de qualquer dia
+// que passou, até o engenheiro assinar; dia que ainda não chegou, nunca.
+// Devolve null quando pode, ou o motivo em português quando não pode.
+export function motivoParaNaoEditarDiario(papel, diario, data, hoje) {
+  if (!podeLancar(papel)) return 'Seu perfil não pode preencher o diário.'
+  if (data > hoje) return 'Esse dia ainda não chegou.'
+  if (diario?.assinado_por) return 'Este diário já foi assinado e não muda mais.'
+  if (!diario && data !== hoje) return 'Diário novo só pode ser aberto no próprio dia.'
+  return null
+}
+
 // Engenheiro e direção veem todas; o mestre só as obras em que trabalha.
 export function obrasVisiveis(usuario, obras, membros) {
   if (!usuario) return []
